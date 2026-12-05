@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LessonTrail — конструктор уроков</title>
+<style>
+:root{color-scheme:dark;--ink:#eef0f7;--muted:#a4aec1;--paper:#12151d;--panel:#171d2b;--field:#111622;--line:#30384c;--accent:#a798ff;--selected:#2a2545}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1080px;padding:20px}
+h1,h2,p{margin:0 0 8px}h1{font-size:26px;line-height:1.2}h2{font-size:16px}
+.page-heading{margin-bottom:16px}.page-heading p{margin:5px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0;overflow-wrap:anywhere}
+.hint,small{color:var(--muted)}label,legend{font-weight:650}
+textarea,input,select,button{font:inherit}
+textarea,input:not([type=radio]),select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
+textarea{display:block;resize:vertical;min-height:94px;margin:6px 0 8px}
+fieldset{border:0;padding:0;margin:16px 0;min-width:0}legend{margin-bottom:8px}
+.guide-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+input[type=radio]{accent-color:var(--accent);margin:4px 0 0}
+button,summary{cursor:pointer}
+button,.action{background:#1d2434;border:1px solid var(--line);padding:7px 11px;border-radius:8px;color:var(--ink);font-weight:650;text-decoration:none}
+button:hover,.action:hover{background:var(--selected)}button:disabled{opacity:.55;cursor:wait}
+.primary,.primary:hover{background:var(--accent);color:#19152d;border-color:transparent}.primary:hover{filter:brightness(1.09)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.tools button[aria-pressed=true]{background:var(--selected);color:#ded6ff;border-color:#7666ba}
+.settings,.section{border-top:1px solid var(--line);padding:12px 0}
+.settings label{display:block;margin:10px 0 4px}.section p{margin:8px 0 0;white-space:pre-wrap}.section summary{font-weight:650}
+.exercise label{display:block;margin:7px 0}.feedback:not(:empty){margin-top:10px}.feedback:empty{margin:0}
+.reader{max-width:850px;margin-inline:auto}.reader .tools{margin-bottom:14px}.reader .hint{color:#c3b9fa}
+.reader-hero{background:#251d43;color:#faf5ff;border-radius:14px;padding:clamp(16px,4vw,32px);margin-bottom:16px}
+.reader-hero h1{font-size:clamp(24px,5vw,36px)}.reader-hero p{color:#ded3f4;max-width:65ch;margin-bottom:0}
+.reader-guide{background:var(--selected);padding:10px 12px;border-radius:8px;margin:12px 0}.reader-guide p{margin:0}
+.embedded{background:transparent}.embedded main{padding:0;max-width:none}.embedded .page-heading{display:none}
+[hidden]{display:none!important}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:620px){main{padding:12px}}
+.lesson-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.lesson-fields label{display:grid;gap:4px;align-content:start}
+.lesson-sections{display:grid;gap:10px;align-items:start}
+.comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:10px;margin-top:12px}
+.comparison article{min-width:0;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:12px}
+.comparison h3{margin:0;font-size:1em}
+.lesson-sections .section{border:1px solid var(--line);border-radius:8px;padding:12px}
+.section pre{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;white-space:pre}
+.light-page{color-scheme:light;--ink:#212c43;--muted:#536078;--paper:#f0f3f9;--panel:#fff;--field:#f7f9fd;--line:#d5ddea;--accent:#4439a2;--selected:#eeebff}
+.light-page button{background:var(--field)}.light-page .tools button[aria-pressed=true]{color:#362879}.light-page .reader .hint{color:#544498}
+@media(max-width:620px){.lesson-fields{grid-template-columns:1fr}}
+/* Phone layout */
+main,.reader,.card,.lesson-sections,.comparison,.grid,.flow,.table-wrap,.scenario{min-width:0}
+pre,.table-wrap{max-width:100%;overflow-x:auto}
+canvas,img{max-width:100%;height:auto}
+@media(max-width:620px){
+  html{scroll-padding-top:12px}
+  body{font-size:16px;line-height:1.55}
+  main,.reader{padding-inline:12px;padding-bottom:max(28px,env(safe-area-inset-bottom))}
+  header:has(> nav){position:static}
+  nav{padding-inline:12px;gap:4px 10px}
+  nav a,nav button{display:inline-flex;align-items:center;min-height:44px}
+  .hero,.reader-hero,.page-heading{padding:18px;border-radius:14px}
+  .hero h1,.reader-hero h1,.page-heading h1{font-size:clamp(25px,8vw,34px);line-height:1.12;overflow-wrap:anywhere}
+  .card{padding:14px}
+  .grid,.flow,.comparison,.lesson-fields,.columns-2 .lesson-sections{grid-template-columns:minmax(0,1fr)}
+  .hero a,.action,button,select{min-height:44px}
+  .hero a,.action{display:inline-flex;align-items:center}
+  .hero a,.hero button{margin-bottom:6px}
+  .guide-controls,.scenario-toolbar,.controls,.tools{gap:8px}
+  .guide-controls button,.scenario-toolbar button,.tools button,.tools .action{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  .guide-controls button,.tools .action{flex:1 1 124px}
+  .controls label,.controls select{width:100%;min-width:0}
+  .practice label,.exercise label{display:flex;align-items:flex-start;gap:8px;min-height:44px;padding-block:9px;overflow-wrap:anywhere}
+  .practice input[type=radio],.exercise input[type=radio]{flex:none;margin-top:6px}
+  input,textarea,select{font-size:16px}
+  p,summary,legend,td,caption{overflow-wrap:anywhere}
+  pre{white-space:pre;overscroll-behavior-inline:contain}
+}
+@media(max-width:360px){main,.reader,nav{padding-inline:8px}.card{padding:12px}}
+</style>
+</head>
+<body>
+<main>
+<div class="page-heading"><h1>Подготовить урок</h1><p class="hint">Задайте тему для глубокого урока с пошаговым путеводителем и практикой.</p></div>
+<form class="card" id="builder">
+<h2>Настройка урока</h2>
+<label for="language">Язык</label><select id="language"><option value="ru">Русский</option><option value="en">English</option><option value="sk">Slovenčina</option></select>
+<label for="topic">Тема и ваш вопрос</label>
+<textarea id="topic" required maxlength="2000" placeholder="Например, как DNS находит адрес сайта?"></textarea>
+<button type="button" id="example">Подставить пример про DNS</button>
+<div class="lesson-fields">
+<label for="goal">Зачем вам эта тема?<input id="goal" maxlength="500" placeholder="Например, для первого проекта"></label>
+<label for="level">Что вы уже знаете?<input id="level" maxlength="500" placeholder="Например, работал с API, но мало писал SQL"></label>
+</div>
+<div class="lesson-fields">
+<label for="theme">Тема оформления<select id="theme"><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
+<label for="explanation">Как объяснять<select id="explanation">
+<option value="auto">По моему опыту</option>
+<option value="child">Как ребёнку · с аналогиями</option>
+<option value="beginner">С нуля · по шагам и с примерами</option>
+<option value="technical">По делу · для знакомых с темой</option>
+</select></label>
+</div>
+<p class="hint">Опыт помогает выбрать, с чего начать. Стиль определяет, как объяснять новое и формулировать задачи.</p>
+<details class="settings"><summary>Подключение модели</summary>
+<label for="mode">Источник урока</label><select id="mode"><option value="demo">Демо · готовый урок про DNS</option><option value="api">Подключённая модель</option></select>
+<div id="apiFields" hidden>
+<label for="endpoint">URL метода Chat Completions</label><input id="endpoint" type="url" placeholder="http://localhost:1234/v1/chat/completions" disabled>
+<label for="model">Имя модели</label><input id="model" placeholder="Название модели на вашем сервере" disabled>
+<label for="token">Ключ доступа, если требуется</label><input id="token" type="password" autocomplete="off" disabled>
+<small>При генерации тема и ключ передаются указанному серверу. Серверу нужно разрешить запросы из браузера.</small>
+</div></details>
+<div class="tools">
+<button class="primary" id="generate">Сгенерировать урок</button>
+</div>
+<p id="status" role="status" class="feedback"></p>
+<div class="tools" id="result" hidden>
+<a class="action" id="openLesson" target="_blank" rel="noopener">Открыть урок ↗</a>
+<a class="action" id="download" download="lesson.html">Скачать HTML</a>
+</div>
+</form>
+</main>
+<script>
+document.body.classList.toggle('embedded', new URLSearchParams(location.search).get('embed') === '1');
+const byId = id => document.getElementById(id);
+const uiMessages = {
+  "ru": {
+    "LessonTrail — конструктор уроков": "LessonTrail — конструктор уроков",
+    "LessonTrail — самостоятельный конструктор": "LessonTrail — самостоятельный конструктор",
+    "Подготовить урок": "Подготовить урок",
+    "LessonTrail": "LessonTrail",
+    "Задайте тему для глубокого урока с пошаговым путеводителем и практикой.": "Задайте тему для глубокого урока с пошаговым путеводителем и практикой.",
+    "Язык": "Язык",
+    "Настройка урока": "Настройка урока",
+    "Тема и ваш вопрос": "Тема и ваш вопрос",
+    "Например, как DNS находит адрес сайта?": "Например, как DNS находит адрес сайта?",
+    "Подставить пример про DNS": "Подставить пример про DNS",
+    "Зачем вам эта тема?": "Зачем вам эта тема?",
+    "Например, для первого проекта": "Например, для первого проекта",
+    "Что вы уже знаете?": "Что вы уже знаете?",
+    "Например, работал с API, но мало писал SQL": "Например, работал с API, но мало писал SQL",
+    "Тема оформления": "Тема оформления",
+    "Тёмная": "Тёмная",
+    "Светлая": "Светлая",
+    "Как объяснять": "Как объяснять",
+    "По моему опыту": "По моему опыту",
+    "Как ребёнку · с аналогиями": "Как ребёнку · с аналогиями",
+    "С нуля · по шагам и с примерами": "С нуля · по шагам и с примерами",
+    "По делу · для знакомых с темой": "По делу · для знакомых с темой",
+    "Опыт помогает выбрать, с чего начать. Стиль определяет, как объяснять новое и формулировать задачи.": "Опыт помогает выбрать, с чего начать. Стиль определяет, как объяснять новое и формулировать задачи.",
+    "Подключение модели": "Подключение модели",
+    "Источник урока": "Источник урока",
+    "Демо · готовый урок про DNS": "Демо · готовый урок про DNS",
+    "Подключённая модель": "Подключённая модель",
+    "URL метода Chat Completions": "URL метода Chat Completions",
+    "Имя модели": "Имя модели",
+    "Название модели на вашем сервере": "Название модели на вашем сервере",
+    "Ключ доступа, если требуется": "Ключ доступа, если требуется",
+    "При генерации тема и ключ передаются указанному серверу. Серверу нужно разрешить запросы из браузера.": "При генерации тема и ключ передаются указанному серверу. Серверу нужно разрешить запросы из браузера.",
+    "Сгенерировать урок": "Сгенерировать урок",
+    "Открыть урок ↗": "Открыть урок ↗",
+    "Скачать HTML": "Скачать HTML",
+    "Введите тему урока.": "Введите тему урока.",
+    "В демо доступен урок про DNS. Подставьте пример или подключите модель для своей темы.": "В демо доступен урок про DNS. Подставьте пример или подключите модель для своей темы.",
+    "Укажите HTTP(S)-адрес сервера и имя модели в настройках.": "Укажите HTTP(S)-адрес сервера и имя модели в настройках.",
+    "Готовим урок…": "Готовим урок…",
+    "Демонстрационный урок готов.": "Демонстрационный урок готов.",
+    "Урок готов.": "Урок готов.",
+    "Сервер не ответил за минуту.": "Сервер не ответил за минуту.",
+    "Не удалось связаться с сервером. Проверьте адрес и разрешение запросов из браузера (CORS).": "Не удалось связаться с сервером. Проверьте адрес и разрешение запросов из браузера (CORS).",
+    "Модель вернула урок в неожиданном формате. Попробуйте ещё раз.": "Модель вернула урок в неожиданном формате. Попробуйте ещё раз.",
+    "Сервер вернул ошибку HTTP ": "Сервер вернул ошибку HTTP ",
+    ". Проверьте адрес, модель и ключ.": ". Проверьте адрес, модель и ключ.",
+    "Сервер ответил, но урок не удалось прочитать. Попробуйте ещё раз.": "Сервер ответил, но урок не удалось прочитать. Попробуйте ещё раз.",
+    "Запросить урок ещё раз.": "Запросить урок ещё раз.",
+    "Как DNS находит адрес сайта?": "Как DNS находит адрес сайта?"
+  },
+  "en": {
+    "LessonTrail — конструктор уроков": "LessonTrail — Lesson Builder",
+    "LessonTrail — самостоятельный конструктор": "LessonTrail — Lesson Builder",
+    "Подготовить урок": "Create a lesson",
+    "LessonTrail": "LessonTrail",
+    "Задайте тему для глубокого урока с пошаговым путеводителем и практикой.": "Choose a topic for an in-depth lesson with a step-by-step guide and practice.",
+    "Язык": "Language",
+    "Настройка урока": "Lesson settings",
+    "Тема и ваш вопрос": "Topic and your question",
+    "Например, как DNS находит адрес сайта?": "For example, how does DNS find a website’s address?",
+    "Подставить пример про DNS": "Use the DNS example",
+    "Зачем вам эта тема?": "Why do you want to learn this?",
+    "Например, для первого проекта": "For example, for my first project",
+    "Что вы уже знаете?": "What do you already know?",
+    "Например, работал с API, но мало писал SQL": "For example, I’ve used APIs but rarely written SQL",
+    "Тема оформления": "Color theme",
+    "Тёмная": "Dark",
+    "Светлая": "Light",
+    "Как объяснять": "Explanation style",
+    "По моему опыту": "Adapt to my experience",
+    "Как ребёнку · с аналогиями": "Explain like I’m a child · use analogies",
+    "С нуля · по шагам и с примерами": "From scratch · steps and examples",
+    "По делу · для знакомых с темой": "Concise and technical",
+    "Опыт помогает выбрать, с чего начать. Стиль определяет, как объяснять новое и формулировать задачи.": "Your experience sets the starting point. The style shapes explanations and exercises.",
+    "Подключение модели": "Model connection",
+    "Источник урока": "Lesson source",
+    "Демо · готовый урок про DNS": "Demo · ready-made DNS lesson",
+    "Подключённая модель": "Connected model",
+    "URL метода Chat Completions": "Chat Completions URL",
+    "Имя модели": "Model name",
+    "Название модели на вашем сервере": "Model name on your server",
+    "Ключ доступа, если требуется": "API key, if required",
+    "При генерации тема и ключ передаются указанному серверу. Серверу нужно разрешить запросы из браузера.": "The topic and key are sent to the server you specify. The server must allow browser requests.",
+    "Сгенерировать урок": "Generate lesson",
+    "Открыть урок ↗": "Open lesson ↗",
+    "Скачать HTML": "Download HTML",
+    "Введите тему урока.": "Enter a lesson topic.",
+    "В демо доступен урок про DNS. Подставьте пример или подключите модель для своей темы.": "The demo covers DNS. Use the example or connect a model for your own topic.",
+    "Укажите HTTP(S)-адрес сервера и имя модели в настройках.": "Enter an HTTP(S) server URL and a model name in settings.",
+    "Готовим урок…": "Preparing the lesson…",
+    "Демонстрационный урок готов.": "The demo lesson is ready.",
+    "Урок готов.": "The lesson is ready.",
+    "Сервер не ответил за минуту.": "The server did not respond within one minute.",
+    "Не удалось связаться с сервером. Проверьте адрес и разрешение запросов из браузера (CORS).": "Could not reach the server. Check the URL and browser request permissions (CORS).",
+    "Модель вернула урок в неожиданном формате. Попробуйте ещё раз.": "The model returned an unexpected lesson format. Try again.",
+    "Сервер вернул ошибку HTTP ": "The server returned HTTP error ",
+    ". Проверьте адрес, модель и ключ.": ". Check the URL, model, and key.",
+    "Сервер ответил, но урок не удалось прочитать. Попробуйте ещё раз.": "The server replied, but the lesson could not be read. Try again.",
+    "Запросить урок ещё раз.": "Try generating the lesson again.",
+    "Как DNS находит адрес сайта?": "How does DNS find a website’s address?"
+  },
+  "sk": {
+    "LessonTrail — конструктор уроков": "LessonTrail — tvorba lekcií",
+    "LessonTrail — самостоятельный конструктор": "LessonTrail — tvorba lekcií",
+    "Подготовить урок": "Vytvoriť lekciu",
+    "LessonTrail": "LessonTrail",
+    "Задайте тему для глубокого урока с пошаговым путеводителем и практикой.": "Zadajte tému pre podrobnú lekciu so sprievodcom krok za krokom a cvičením.",
+    "Язык": "Jazyk",
+    "Настройка урока": "Nastavenia lekcie",
+    "Тема и ваш вопрос": "Téma a vaša otázka",
+    "Например, как DNS находит адрес сайта?": "Napríklad: Ako DNS nájde adresu webu?",
+    "Подставить пример про DNS": "Použiť príklad o DNS",
+    "Зачем вам эта тема?": "Na čo vám bude táto téma?",
+    "Например, для первого проекта": "Napríklad pre môj prvý projekt",
+    "Что вы уже знаете?": "Čo už viete?",
+    "Например, работал с API, но мало писал SQL": "Napríklad: používal som API, ale SQL som písal len zriedka",
+    "Тема оформления": "Farebný motív",
+    "Тёмная": "Tmavý",
+    "Светлая": "Svetlý",
+    "Как объяснять": "Spôsob vysvetľovania",
+    "По моему опыту": "Podľa mojich skúseností",
+    "Как ребёнку · с аналогиями": "Ako dieťaťu · s prirovnaniami",
+    "С нуля · по шагам и с примерами": "Od základov · krok za krokom s príkladmi",
+    "По делу · для знакомых с темой": "Stručne a odborne",
+    "Опыт помогает выбрать, с чего начать. Стиль определяет, как объяснять новое и формулировать задачи.": "Skúsenosti určujú, odkiaľ začať. Štýl určuje spôsob vysvetľovania a formuláciu úloh.",
+    "Подключение модели": "Pripojenie modelu",
+    "Источник урока": "Zdroj lekcie",
+    "Демо · готовый урок про DNS": "Demo · hotová lekcia o DNS",
+    "Подключённая модель": "Pripojený model",
+    "URL метода Chat Completions": "URL rozhrania Chat Completions",
+    "Имя модели": "Názov modelu",
+    "Название модели на вашем сервере": "Názov modelu na vašom serveri",
+    "Ключ доступа, если требуется": "Kľúč API, ak sa vyžaduje",
+    "При генерации тема и ключ передаются указанному серверу. Серверу нужно разрешить запросы из браузера.": "Téma a kľúč sa odošlú na zadaný server. Server musí povoľovať požiadavky z prehliadača.",
+    "Сгенерировать урок": "Vygenerovať lekciu",
+    "Открыть урок ↗": "Otvoriť lekciu ↗",
+    "Скачать HTML": "Stiahnuť HTML",
+    "Введите тему урока.": "Zadajte tému lekcie.",
+    "В демо доступен урок про DNS. Подставьте пример или подключите модель для своей темы.": "Demo je o DNS. Použite príklad alebo pripojte model pre vlastnú tému.",
+    "Укажите HTTP(S)-адрес сервера и имя модели в настройках.": "V nastaveniach zadajte adresu HTTP(S) a názov modelu.",
+    "Готовим урок…": "Pripravujeme lekciu…",
+    "Демонстрационный урок готов.": "Ukážková lekcia je pripravená.",
+    "Урок готов.": "Lekcia je pripravená.",
+    "Сервер не ответил за минуту.": "Server neodpovedal do jednej minúty.",
+    "Не удалось связаться с сервером. Проверьте адрес и разрешение запросов из браузера (CORS).": "Server sa nepodarilo kontaktovať. Skontrolujte adresu a povolenia požiadaviek z prehliadača (CORS).",
+    "Модель вернула урок в неожиданном формате. Попробуйте ещё раз.": "Model vrátil lekciu v neočakávanom formáte. Skúste to znova.",
+    "Сервер вернул ошибку HTTP ": "Server vrátil chybu HTTP ",
+    ". Проверьте адрес, модель и ключ.": ". Skontrolujte adresu, model a kľúč.",
+    "Сервер ответил, но урок не удалось прочитать. Попробуйте ещё раз.": "Server odpovedal, ale lekciu sa nepodarilo načítať. Skúste to znova.",
+    "Запросить урок ещё раз.": "Skúste lekciu vygenerovať znova.",
+    "Как DNS находит адрес сайта?": "Ako DNS nájde adresu webu?"
+  }
+};
+const readerMessages = {
+  "ru": {
+    "Начать пошаговый урок": "Начать пошаговый урок",
+    "Теория": "Теория",
+    "Практика": "Практика",
+    "Проверить ответ": "Проверить ответ",
+    "Назад": "Назад",
+    "Продолжить": "Продолжить",
+    "Показать весь урок": "Показать весь урок",
+    "Завершить урок": "Завершить урок",
+    "Шаг ": "Шаг ",
+    " из ": " из ",
+    "Решите задачу и проверьте ответ.": "Решите задачу и проверьте ответ.",
+    "Разберите пример и объясните его своими словами.": "Разберите пример и объясните его своими словами.",
+    "Проверьте ответ перед завершением урока.": "Проверьте ответ перед завершением урока.",
+    "Урок пройден.": "Урок пройден.",
+    "Верно! ": "Верно! ",
+    "Пока неверно. ": "Пока неверно. ",
+    "Сверьтесь с разбором и попробуйте снова.": "Сверьтесь с разбором и попробуйте снова.",
+    "Пройдите шаги урока и примените материал в практике.": "Пройдите шаги урока и примените материал в практике."
+  },
+  "en": {
+    "Начать пошаговый урок": "Start the guided lesson",
+    "Теория": "Theory",
+    "Практика": "Practice",
+    "Проверить ответ": "Check answer",
+    "Назад": "Back",
+    "Продолжить": "Continue",
+    "Показать весь урок": "Show the full lesson",
+    "Завершить урок": "Finish lesson",
+    "Шаг ": "Step ",
+    " из ": " of ",
+    "Решите задачу и проверьте ответ.": "Solve the exercise and check your answer.",
+    "Разберите пример и объясните его своими словами.": "Work through the example and explain it in your own words.",
+    "Проверьте ответ перед завершением урока.": "Check your answer before finishing the lesson.",
+    "Урок пройден.": "Lesson completed.",
+    "Верно! ": "Correct! ",
+    "Пока неверно. ": "Not quite. ",
+    "Сверьтесь с разбором и попробуйте снова.": "Review the explanation and try again.",
+    "Пройдите шаги урока и примените материал в практике.": "Follow the steps, then apply what you learned in practice."
+  },
+  "sk": {
+    "Начать пошаговый урок": "Spustiť sprievodcu lekciou",
+    "Теория": "Teória",
+    "Практика": "Cvičenie",
+    "Проверить ответ": "Skontrolovať odpoveď",
+    "Назад": "Späť",
+    "Продолжить": "Pokračovať",
+    "Показать весь урок": "Zobraziť celú lekciu",
+    "Завершить урок": "Dokončiť lekciu",
+    "Шаг ": "Krok ",
+    " из ": " z ",
+    "Решите задачу и проверьте ответ.": "Vyriešte úlohu a skontrolujte odpoveď.",
+    "Разберите пример и объясните его своими словами.": "Prejdite si príklad a vysvetlite ho vlastnými slovami.",
+    "Проверьте ответ перед завершением урока.": "Pred dokončením lekcie skontrolujte odpoveď.",
+    "Урок пройден.": "Lekcia je hotová.",
+    "Верно! ": "Správne! ",
+    "Пока неверно. ": "Zatiaľ nesprávne. ",
+    "Сверьтесь с разбором и попробуйте снова.": "Prečítajte si vysvetlenie a skúste to znova.",
+    "Пройдите шаги урока и примените материал в практике.": "Prejdite si kroky lekcie a využite poznatky v cvičení."
+  }
+};
+const languageNames = {ru:'Russian', en:'English', sk:'Slovak'};
+function isLanguage(value) {
+  return typeof value === 'string' && Object.hasOwn(languageNames, value);
+}
+function storedLanguage() {
+  try { return localStorage.getItem('lesson-language'); } catch { return null; }
+}
+const requestedLanguage = new URLSearchParams(location.search).get('lang');
+const preferredLanguage = storedLanguage();
+let language = isLanguage(requestedLanguage) ? requestedLanguage : isLanguage(preferredLanguage) ? preferredLanguage : 'ru';
+const t = key => uiMessages[language][key] ?? key;
+
+function setupLanguage() {
+  const title = document.title;
+  const fields = [...document.querySelectorAll('[placeholder]')].map(field=>[field,field.placeholder]);
+  const entries = [];
+  const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      return Object.hasOwn(uiMessages.ru, node.textContent.trim()) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+    }
+  });
+  while (walker.nextNode()) entries.push([walker.currentNode,walker.currentNode.textContent.trim()]);
+  function displayLanguage() {
+    document.documentElement.lang = language;
+    document.title = t(title);
+    byId('language').value = language;
+    for (const [node,key] of entries) node.textContent=t(key);
+    for (const [field,key] of fields) field.placeholder=t(key);
+  }
+  displayLanguage();
+  if (isLanguage(requestedLanguage)) {
+    try { localStorage.setItem('lesson-language',language); } catch {}
+  }
+  byId('language').onchange = () => {
+    const oldExample = t(exampleTopic);
+    language = byId('language').value;
+    try { localStorage.setItem('lesson-language',language); } catch {}
+    displayLanguage();
+    if (byId('topic').value === oldExample) byId('topic').value = t(exampleTopic);
+    byId('status').textContent = '';
+    byId('result').hidden = true;
+  };
+}
+
+const themeKey = 'interactive-lesson-theme';
+try {
+  const preferred = localStorage.getItem(themeKey);
+  if (preferred === 'dark' || preferred === 'light') byId('theme').value = preferred;
+} catch {}
+byId('theme').addEventListener('change', () => {
+  try { localStorage.setItem(themeKey, byId('theme').value); } catch {}
+});
+
+const exampleTopic = 'Как DNS находит адрес сайта?';
+const demoSections = [
+  {title:'Что такое DNS', text:'DNS — система, которая помогает программам найти IP-адрес по имени. Имя удобно читать человеку, а адрес нужен браузеру, чтобы подключиться к серверу.'},
+  {title:'Зачем нужен DNS', text:'Адрес сервера может измениться. Владелец сайта обновляет запись DNS, и посетители продолжают пользоваться тем же именем.'},
+  {title:'Путь запроса', text:'Если ответа нет в кэше, рекурсивный резолвер может спросить корневой сервер, где искать зону .com. Сервер зоны .com подскажет, кто отвечает за example.com. Авторитетный сервер вернёт нужную запись или укажет на другое имя.'},
+  {title:'Пример в браузере', text:'Вы открываете example.com. Браузер получает адрес через DNS, а затем сам устанавливает соединение с сервером сайта.'},
+  {title:'Типы записей', text:'Запись DNS может содержать адрес или перенаправлять поиск к другому имени.', comparison:[
+    {title:'Адресные записи A и AAAA', text:'A содержит IPv4-адрес, AAAA — IPv6-адрес.'},
+    {title:'Псевдоним CNAME', text:'Содержит другое доменное имя. Резолвер продолжает поиск для этого имени.'}
+  ]},
+  {title:'Кэш и TTL', text:'TTL задаёт время, в течение которого ответ можно хранить в кэше. Если запись недавно обновилась, разные резолверы могут некоторое время возвращать разные ответы.'},
+  {title:'Диагностика', text:'Сравните ответ вашего резолвера с ответом авторитетного сервера. Если авторитетный уже выдаёт новый адрес, а ваш — старый, проверьте оставшееся время жизни записи в кэше.'}
+];
+const demoPractice = {task:'Авторитетный сервер уже отдаёт новый адрес, а ваш резолвер отвечает старым. Что проверить первым?', options:['Версию HTML','Остаток TTL в кэше','Размер HTTPS-сертификата'], answer:1, explanation:'Резолвер мог сохранить старый ответ до обновления. Оставшийся TTL подскажет, когда он сможет запросить запись заново.'};
+const explanationStyles = {
+  auto:'Подстрой язык под описанный опыт ученика. Если опыт не указан, начни с простого объяснения и разбери пример.',
+  child:'Объясняй как ребёнку: короткие предложения, знакомая бытовая аналогия, затем настоящий термин и его значение. Отметь, где аналогия перестаёт работать. Тон спокойный, без сюсюканья.',
+  beginner:'Объясняй с нуля для человека без опыта. Вводи термины при первом употреблении. Разбери один пример по шагам, затем предложи похожую задачу.',
+  technical:'Пиши кратко для человека с опытом. Используй точные термины и переходи к механизму, допущениям, исключениям и диагностике.'
+};
+const demoExplanations = {
+  child:[
+    'Чтобы доставить письмо, нужно знать адрес. Браузеру тоже нужен адрес, чтобы открыть сайт. DNS помогает узнать его по имени сайта. Это похоже на адресную книгу, которую заполняют разные службы.',
+    'У магазина может измениться адрес, а название остаётся прежним. Так же бывает у сайта: его имя остаётся знакомым, а DNS сообщает новый адрес.',
+    'Представьте, что спрашиваете дорогу. Сначала вам говорят, кто знает нужный район. Там подсказывают, у кого есть точный адрес. В DNS компьютер задаёт несколько таких вопросов, если у него ещё нет сохранённого ответа.',
+    'Браузер спрашивает адрес example.com, потом идёт по этому адресу за страницей. DNS помогает найти адрес. Саму страницу присылает уже сервер сайта.',
+    'В адресной книге одна запись может дать адрес, а другая — подсказать, под каким именем искать дальше. В DNS эти записи называются A, AAAA и CNAME.',
+    'Представьте записку «этот адрес можно использовать ещё пять минут». DNS тоже временно запоминает ответ. TTL показывает, сколько времени этот ответ ещё можно хранить.',
+    'Если у вас старая записка, а у службы уже новый адрес, сравните ответы. Возможно, компьютер всё ещё пользуется запиской, срок которой ещё не вышел.'
+  ],
+  beginner:[
+    'DNS переводит имя сайта в адрес, по которому к нему можно подключиться. Например, браузеру нужно узнать адрес для example.com. Программа, которая ищет ответ для клиента, называется резолвером.',
+    'Имя сайта и адрес сервера хранятся отдельно. При переносе сайта можно обновить адрес в DNS, а посетители продолжат вводить привычное имя.',
+    'Сначала резолвер ищет сохранённый ответ. Если его нет, он может пройти цепочку: корневой сервер → сервер зоны .com → сервер, отвечающий за example.com. Последний называют авторитетным.',
+    'Шаг 1. Браузер запрашивает адрес example.com. Шаг 2. DNS возвращает его. Шаг 3. Браузер подключается к этому адресу и запрашивает страницу.',
+    'Тип записи подсказывает, что пришло в ответ: IPv4-адрес, IPv6-адрес или другое имя, по которому поиск продолжится.',
+    'Кэш — временное хранилище ответов. TTL указывает, как долго ответ можно хранить. Если владелец сайта поменял адрес, в разных кэшах обновление может стать заметным в разное время.',
+    'Узнайте, какой адрес возвращает ваш резолвер. Сравните с адресом на авторитетном сервере. Если они различаются, проверьте оставшееся время хранения ответа у резолвера.'
+  ],
+  technical:[
+    'DNS — распределённая иерархическая система именования. Для подключения по имени клиенту обычно требуются записи A и/или AAAA.',
+    'Доменное имя отделено от сетевой адресации. Смена конечной точки требует обновления записей и учёта кэшей.',
+    'На промахе кэша резолвер может начать итеративный поиск: root → TLD → authoritative. Ответы о делегировании и найденные записи могут кэшироваться.',
+    'Для example.com клиент получает адрес через резолвер; далее транспортное соединение с сервером устанавливается отдельно.',
+    'A хранит IPv4, AAAA — IPv6, а CNAME связывает псевдоним с каноническим именем.',
+    'TTL ограничивает время жизни записи в кэше. Стандартное обновление записи на авторитетном сервере само по себе не инвалидирует уже сохранённые ответы.',
+    'Сопоставьте ответ рекурсивного резолвера и авторитетный ответ. Сравните значение записи и оставшийся TTL; затем повторите измерение после истечения срока.'
+  ]
+};
+function demoLesson(style = 'auto') {
+  const actions = ['Назовите, что получает браузер по имени.', 'Объясните, почему имя может остаться прежним после смены адреса.', 'Проследите, кому резолвер задаёт каждый вопрос.', 'Разделите действия DNS и браузера после получения адреса.', 'Выберите тип записи для IPv6 и для псевдонима.', 'Предскажите результат запроса, пока старая запись в кэше.', 'Назовите, какие два ответа нужно сравнить, чтобы проверить кэш.'];
+  const text = demoExplanations[style];
+  const practice = {...demoPractice};
+  if (style === 'child') {
+    practice.task = 'У сайта новый адрес, но ваш компьютер ещё помнит старый. Что поможет узнать, когда он спросит адрес снова?';
+    practice.options = ['Размер страницы', 'Сколько времени осталось у старой записи', 'Цвет кнопки на сайте'];
+    practice.explanation = 'Старый адрес хранится временно. Оставшееся время хранения называют TTL.';
+  }
+  if (style === 'beginner') {
+    practice.task = 'Сервер DNS, отвечающий за сайт, уже сообщает новый адрес, а ваш резолвер всё ещё возвращает старый. Как проверить, не хранится ли у него старый ответ?';
+    practice.options = ['Проверить версию HTML', 'Посмотреть, сколько осталось до истечения TTL в кэше', 'Проверить размер сертификата'];
+  }
+  const childActions = ['Скажите, зачем браузеру адрес.', 'Объясните, что меняется при переезде сайта.', 'Расскажите, у кого по очереди спрашивают адрес.', 'Назовите, кто находит адрес и кто отдаёт страницу.', 'Сравните запись с адресом и запись с подсказкой.', 'Предскажите, что будет, пока действует старая записка.', 'Скажите, какие два адреса нужно сравнить.'];
+  return {title:'Как DNS находит адрес сайта', overview:'Проследите DNS-запрос и разберитесь, почему после смены адреса разные компьютеры могут получать разные ответы.', sections:demoSections.map((section, index) => ({...section, text:text?.[index] ?? section.text, action:(style === 'child' ? childActions : actions)[index]})), practice};
+}
+
+const translatedDemo = {
+  "en": {
+    "title": "How DNS finds a website’s address",
+    "overview": "Follow a DNS lookup and explain why two networks can still get different answers after an address changes.",
+    "sections": [
+      [
+        "What DNS does",
+        "DNS helps a browser find an IP address from a domain name. A resolver is the service that looks up the answer.",
+        "Name the two things the browser connects through DNS."
+      ],
+      [
+        "Why names and addresses are separate",
+        "A domain name can stay the same when a website moves to a different address. The owner updates the DNS record.",
+        "Explain what changes when a website moves."
+      ],
+      [
+        "Follow a lookup",
+        "When it has no cached answer, the resolver may ask a root server about the .com zone, then ask a .com server who handles example.com. It finally asks an authoritative server that can provide the record.",
+        "Identify the job of each server in the chain."
+      ],
+      [
+        "What happens after DNS",
+        "With an address in hand, the browser connects to the website and requests the page. DNS helps with the lookup; the web server supplies the page.",
+        "Separate the lookup from the page request."
+      ],
+      [
+        "Compare record types",
+        "Different records provide different kinds of information.",
+        "Explain why following a CNAME can require another lookup."
+      ],
+      [
+        "Caching and TTL",
+        "A resolver can keep an answer in a cache. Its time to live (TTL) limits how long the cached record can normally be used. An update does not immediately replace every cached copy.",
+        "Predict what the resolver returns while the old answer is still cached."
+      ],
+      [
+        "Diagnose an old address",
+        "Compare the answer from your resolver with one from an authoritative server. If only your resolver returns the old address, check the remaining TTL.",
+        "Name the two answers you need to compare."
+      ]
+    ],
+    "pair": [
+      [
+        "A and AAAA records",
+        "A contains an IPv4 address. AAAA contains an IPv6 address."
+      ],
+      [
+        "CNAME alias",
+        "Points to another domain name, where the resolver can continue looking for an address."
+      ]
+    ],
+    "practice": {
+      "task": "The authoritative server returns the new address, but your resolver still returns the old one. What should you check first?",
+      "options": [
+        "The HTML version",
+        "The remaining TTL of the cached answer",
+        "The size of the HTTPS certificate"
+      ],
+      "answer": 1,
+      "explanation": "The resolver may have cached the old answer. The remaining TTL indicates when it needs to fetch an updated record."
+    }
+  },
+  "sk": {
+    "title": "Ako DNS nájde adresu webu",
+    "overview": "Sledujte vyhľadávanie v DNS a zistite, prečo môžu dve siete po zmene adresy stále dostávať rozdielne odpovede.",
+    "sections": [
+      [
+        "Čo robí DNS",
+        "DNS pomáha prehliadaču zistiť IP adresu podľa názvu domény. Služba, ktorá vyhľadáva odpoveď, sa nazýva resolver.",
+        "Povedzte, ktoré dve informácie prehliadač prepája pomocou DNS."
+      ],
+      [
+        "Prečo sú názov a adresa oddelené",
+        "Názov domény môže zostať rovnaký, aj keď sa web presunie na inú adresu. Majiteľ aktualizuje záznam v DNS.",
+        "Vysvetlite, čo sa mení pri presune webu."
+      ],
+      [
+        "Ako prebieha vyhľadávanie",
+        "Ak resolver nemá uloženú odpoveď, môže sa opýtať koreňového servera na zónu .com. Server zóny .com mu ukáže, kto spravuje example.com. Nakoniec sa opýta autoritatívneho servera, ktorý môže poskytnúť záznam.",
+        "Opíšte úlohu jednotlivých serverov."
+      ],
+      [
+        "Čo nasleduje po vyhľadávaní",
+        "Keď prehliadač získa adresu, pripojí sa k webovému serveru a vyžiada si stránku. DNS pomáha nájsť adresu, stránku odošle webový server.",
+        "Oddeľte vyhľadanie adresy od načítania stránky."
+      ],
+      [
+        "Porovnajte typy záznamov",
+        "Rôzne typy záznamov poskytujú rôzne informácie.",
+        "Vysvetlite, prečo môže CNAME znamenať ďalšie vyhľadávanie."
+      ],
+      [
+        "Dočasná pamäť a TTL",
+        "Resolver si môže odpoveď dočasne uložiť. TTL určuje, ako dlho sa uložený záznam zvyčajne môže používať. Zmena údaja neprepíše hneď všetky uložené kópie.",
+        "Odhadnite, čo resolver vráti, kým má uloženú starú odpoveď."
+      ],
+      [
+        "Ako preveriť starú adresu",
+        "Porovnajte odpoveď svojho resolvera s odpoveďou autoritatívneho servera. Ak len váš resolver vracia starú adresu, skontrolujte zostávajúci TTL.",
+        "Povedzte, ktoré dve odpovede potrebujete porovnať."
+      ]
+    ],
+    "pair": [
+      [
+        "Záznamy A a AAAA",
+        "A obsahuje adresu IPv4. AAAA obsahuje adresu IPv6."
+      ],
+      [
+        "Alias CNAME",
+        "Odkazuje na iný názov domény, pri ktorom resolver pokračuje v hľadaní adresy."
+      ]
+    ],
+    "practice": {
+      "task": "Autoritatívny server vracia novú adresu, ale váš resolver ešte vracia starú. Čo skontrolujete ako prvé?",
+      "options": [
+        "Verziu HTML",
+        "Zostávajúci TTL uloženej odpovede",
+        "Veľkosť certifikátu HTTPS"
+      ],
+      "answer": 1,
+      "explanation": "Resolver si mohol uložiť starú odpoveď. Zostávajúci TTL ukazuje, kedy bude potrebovať nový záznam."
+    }
+  }
+};
+const translatedStyles = {
+  "en": {
+    "child": [
+      "A browser looking for a site is like someone delivering a letter. It can start with the site’s name, but it needs an address. DNS is like an address book shared across many services.",
+      "Imagine an address on a note that expires in five minutes. DNS can remember an answer for a while, too. TTL is that time limit.",
+      "Your computer still remembers an old address. What tells you how long it can keep using that address?",
+      [
+        "The page size",
+        "The time left on the old DNS record",
+        "The color of a button on the site"
+      ]
+    ],
+    "beginner": [
+      "First the browser knows a name, such as example.com. It asks a resolver to find an IP address for that name. Once it gets the address, it can connect to the site.",
+      "A cache stores answers temporarily. DNS uses TTL to say how long an answer can be kept. First check whether the old address is still cached, then check when it expires.",
+      "Your resolver still returns an old address. How can you tell when the cached answer expires?",
+      [
+        "Check the HTML version",
+        "Read the remaining TTL",
+        "Check the certificate size"
+      ]
+    ],
+    "technical": [
+      "DNS is a distributed hierarchical naming system. Address resolution commonly queries A or AAAA records before establishing a transport connection.",
+      "TTL bounds normal record reuse in cache. Updating authoritative data does not invalidate already cached answers. Compare the recursive and authoritative results.",
+      "The authoritative and recursive answers diverge following a record update. What do you inspect first?",
+      [
+        "The HTML version",
+        "The cached record’s remaining TTL",
+        "The certificate size"
+      ]
+    ]
+  },
+  "sk": {
+    "child": [
+      "Prehliadač hľadá web podobne, ako poštár hľadá adresu. Pozná názov, ale potrebuje adresu. DNS je ako adresár, o ktorý sa stará viac služieb.",
+      "Predstavte si lístok s adresou platný ešte päť minút. Aj DNS si odpoveď pamätá len určitý čas. Tento čas sa nazýva TTL.",
+      "Počítač si ešte pamätá starú adresu. Čo vám povie, ako dlho ju môže používať?",
+      [
+        "Veľkosť stránky",
+        "Zostávajúci čas platnosti starého záznamu DNS",
+        "Farba tlačidla na webe"
+      ]
+    ],
+    "beginner": [
+      "Prehliadač najprv pozná názov, napríklad example.com. Požiada resolver, aby našiel IP adresu pre tento názov. Keď dostane adresu, môže sa pripojiť k webu.",
+      "Dočasná pamäť uchováva odpovede. TTL určuje, ako dlho sa odpoveď môže uchovať. Najprv zistite, či je stará adresa ešte uložená, a potom overte, kedy vyprší.",
+      "Resolver ešte vracia starú adresu. Ako zistíte, kedy uložená odpoveď vyprší?",
+      [
+        "Skontrolovať verziu HTML",
+        "Prečítať zostávajúci TTL",
+        "Skontrolovať veľkosť certifikátu"
+      ]
+    ],
+    "technical": [
+      "DNS je distribuovaný hierarchický systém pomenovania. Vyhľadanie adresy pred nadviazaním spojenia typicky zahŕňa dopyt na A alebo AAAA.",
+      "TTL obmedzuje bežné opakované použitie záznamu z cache. Aktualizácia autoritatívnych údajov nezneplatní už uložené odpovede. Porovnajte rekurzívnu a autoritatívnu odpoveď.",
+      "Po zmene záznamu sa autoritatívna a rekurzívna odpoveď líšia. Čo skontrolujete najskôr?",
+      [
+        "Verziu HTML",
+        "Zostávajúci TTL uloženého záznamu",
+        "Veľkosť certifikátu"
+      ]
+    ]
+  }
+};
+function localizedDemo(locale, style) {
+  if (locale === 'ru') return demoLesson(style);
+  const preset = translatedDemo[locale];
+  const variant = translatedStyles[locale][style];
+  const sections = preset.sections.map(([title,text,action])=>({title,text,action}));
+  sections[4].comparison = preset.pair.map(([title,text])=>({title,text}));
+  const practice = {...preset.practice};
+  if (variant) {
+    sections[0].text = variant[0];
+    sections[5].text = variant[1];
+    practice.task = variant[2];
+    practice.options = variant[3];
+  }
+  return {title:preset.title, overview:preset.overview, sections, practice};
+}
+
+function validateLesson(value) {
+  const nonempty = text => typeof text === 'string' && Boolean(text.trim());
+  const practice = value?.practice;
+  if (!nonempty(value?.title) || !Array.isArray(value.sections) ||
+      value.sections.length < 6 || value.sections.length > 8 ||
+      !value.sections.every(section => nonempty(section?.title) && nonempty(section?.text)) ||
+      !nonempty(practice?.task) || !nonempty(practice.explanation) ||
+      !Array.isArray(practice.options) || practice.options.length !== 3 ||
+      !practice.options.every(nonempty) || !Number.isInteger(practice.answer) ||
+      practice.answer < 0 || practice.answer >= practice.options.length) {
+    throw new Error(t('Модель вернула урок в неожиданном формате. Попробуйте ещё раз.'));
+  }
+  return value;
+}
+async function requestLesson(topic, settings) {
+  const response = await fetch(settings.endpoint, {
+    method:'POST',
+    headers:{'Content-Type':'application/json', ...(settings.token ? {Authorization:'Bearer ' + settings.token} : {})},
+    signal:AbortSignal.timeout(60000),
+    body:JSON.stringify({model:settings.model, messages:[
+      {role:'system', content:'Создай самостоятельный урок на языке, заданном в поле language входных данных. Все тексты урока должны быть на этом языке. Верни только JSON: {"title":"…","overview":"…","sections":[{"title":"…","text":"…","action":"…"}],"practice":{"task":"…","options":["…","…","…"],"answer":0,"hint":"…","explanation":"…"}}. answer — индекс верного ответа от 0 до 2. В overview кратко опиши, что ученик сможет делать после урока. В упражнении должен быть один верный вариант. Без HTML. Используй level, чтобы выбрать отправную точку и объём повторения, а explanation — чтобы выбрать язык, примеры, тексты заданий и подсказки. Явный стиль важнее догадки по опыту: если опытный ученик просит объяснять как ребёнку, кратко пройди знакомое и объясни новое простыми словами и на аналогиях. Сохрани глубину. Сделай 6–8 содержательных разделов: начни со знакомой ситуации, объясни механизм по шагам, включи разобранный пример, ограничения и частые ошибки. В action дай конкретное действие для шага путеводителя. Если в разделе полезно сопоставить два варианта, например запрос и результат, добавь необязательное поле comparison с ровно двумя объектами {"title":"…","text":"…"}. В остальных разделах опусти поле. Практика проверяет перенос знания на новый пример. В hint дай подсказку без раскрытия ответа.'},
+      {role:'user', content:topic}
+    ]})
+  });
+  if (!response.ok) throw new Error(t('Сервер вернул ошибку HTTP ') + response.status + t('. Проверьте адрес, модель и ключ.'));
+  try {
+    const data = await response.json();
+    const content = data.choices[0].message.content.trim().replace(/^\x60{3}(?:json)?\s*|\s*\x60{3}$/gi,'');
+    return validateLesson(JSON.parse(content));
+  } catch {
+    throw new Error(t('Сервер ответил, но урок не удалось прочитать. Попробуйте ещё раз.'));
+  }
+}
+function renderLesson(root, data, messages) {
+  const say = key => messages[key] ?? key;
+  const make = (tag, text, parent) => {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    parent.append(node);
+    return node;
+  };
+  root.replaceChildren();
+  const start = make('button', say('Начать пошаговый урок'), root);
+  const guide = make('div', undefined, root);
+  guide.className = 'reader-guide';
+  const progress = make('p', '', guide);
+  progress.setAttribute('role','status');
+  const controls = make('div', undefined, root);
+  controls.className = 'tools';
+  const theoryButton = make('button', say('Теория'), controls);
+  const practiceButton = make('button', say('Практика'), controls);
+  const theory = make('div', undefined, root);
+  theory.className = 'lesson-sections';
+  const exercise = make('form', undefined, root);
+  exercise.className = 'exercise';
+  function showPractice(active) {
+    theory.hidden = active;
+    exercise.hidden = !active;
+    theoryButton.setAttribute('aria-pressed', String(!active));
+    practiceButton.setAttribute('aria-pressed', String(active));
+  }
+  theoryButton.onclick = () => showPractice(false);
+  practiceButton.onclick = () => showPractice(true);
+  showPractice(false);
+  const chapters = data.sections.map((section, index) => {
+    const details = make('details', undefined, theory);
+    details.className = 'section';
+    details.open = index === 0;
+    make('summary', section.title.replace(/^\s*\d+[.)]\s+/, ''), details);
+    section.text.split(/\x60{3}(?:[\w+-]+)?\n|\x60{3}/).forEach((part, index) => {
+      if (part.trim()) make(index % 2 ? 'pre' : 'p', part.trim(), details);
+    });
+    const pair = section.comparison;
+    if (Array.isArray(pair) && pair.length === 2 &&
+        pair.every(item => typeof item?.title === 'string' && item.title.trim() &&
+          typeof item.text === 'string' && item.text.trim())) {
+      const comparison = make('div', undefined, details);
+      comparison.className = 'comparison';
+      for (const item of pair) {
+        const card = make('article', undefined, comparison);
+        make('h3', item.title, card);
+        make('p', item.text, card);
+      }
+    }
+    return details;
+  });
+  const choices = make('fieldset', undefined, exercise);
+  make('legend', data.practice.task, choices);
+  data.practice.options.forEach((option, index) => {
+    const label = make('label', undefined, choices);
+    const radio = make('input', undefined, label);
+    radio.type = 'radio';
+    radio.name = 'answer';
+    radio.value = index;
+    radio.required = true;
+    label.append(' ' + option);
+  });
+  make('button', say('Проверить ответ'), exercise);
+  const feedback = make('p', '', exercise);
+  feedback.className = 'feedback';
+  feedback.setAttribute('role','status');
+  const navigation = make('div', undefined, root);
+  navigation.className = 'guide-controls';
+  const back = make('button', say('Назад'), navigation);
+  const next = make('button', say('Продолжить'), navigation);
+  const exit = make('button', say('Показать весь урок'), navigation);
+  let step = 0;
+  let solved = false;
+  guide.hidden = navigation.hidden = true;
+  function showStep() {
+    const practiceStep = step === chapters.length;
+    showPractice(practiceStep);
+    back.disabled = step === 0;
+    next.textContent = practiceStep ? say('Завершить урок') : say('Продолжить');
+    const chapter = data.sections[step];
+    progress.textContent = say('Шаг ') + (step + 1) + say(' из ') + (chapters.length + 1) + '. ' +
+      (practiceStep ? say('Решите задачу и проверьте ответ.') : chapter.action || say('Разберите пример и объясните его своими словами.'));
+    chapters.forEach((item, index) => { item.hidden = index !== step; item.open = index === step; });
+  }
+  start.onclick = () => {
+    step = 0;
+    start.hidden = controls.hidden = true;
+    guide.hidden = navigation.hidden = false;
+    showStep();
+  };
+  back.onclick = () => { if (step > 0) { step--; showStep(); } };
+  next.onclick = () => {
+    if (step < chapters.length) { step++; showStep(); return; }
+    if (!solved) { progress.textContent = say('Проверьте ответ перед завершением урока.'); return; }
+    exit.click();
+    guide.hidden = false;
+    progress.textContent = say('Урок пройден.');
+  };
+  exit.onclick = () => {
+    start.hidden = controls.hidden = false;
+    guide.hidden = navigation.hidden = true;
+    chapters.forEach(item => { item.hidden = false; });
+    showPractice(false);
+  };
+  exercise.onchange = () => { feedback.textContent = ''; solved = false; };
+  exercise.onsubmit = event => {
+    event.preventDefault();
+    const correct = Number(new FormData(exercise).get('answer')) === data.practice.answer;
+    solved = correct;
+    feedback.textContent = correct ? say('Верно! ') + data.practice.explanation : say('Пока неверно. ') + (data.practice.hint || say('Сверьтесь с разбором и попробуйте снова.'));
+  };
+}
+function exportHtml(data, design = {}, locale = language) {
+  // Escape every opening angle bracket before embedding JSON inside a script.
+  const payload = JSON.stringify({data, messages:readerMessages[locale]}).replace(/</g, '\\u003c');
+  const classes = design.theme === 'light' ? 'light-page' : '';
+  return '<!doctype html><html lang="' + locale + '" class="' + classes + '"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lesson</title><style>' +
+    document.querySelector('style').textContent.split('/* Standalone builder */')[0] + '</style><body><main class="reader"><article class="card"><header class="reader-hero"><h1 id="title"></h1><p id="overview"></p></header><div id="lesson"></div></article></main><script>' +
+    renderLesson.toString() + '\nconst {data, messages} = ' + payload +
+    ';document.title=data.title;document.getElementById("title").textContent=data.title;document.getElementById("overview").textContent=typeof data.overview==="string"&&data.overview.trim()?data.overview:messages["Пройдите шаги урока и примените материал в практике."];renderLesson(document.getElementById("lesson"),data,messages);</' + 'script></body></html>';
+}
+function learnerContext() {
+  const style = byId('explanation').value;
+  return {goal:byId('goal').value.trim(), level:byId('level').value.trim(), style, explanation:explanationStyles[style]};
+}
+let lessonUrl;
+byId('example').onclick = () => { byId('topic').value = t(exampleTopic); byId('topic').focus(); };
+byId('mode').onchange = () => {
+  const demo = byId('mode').value === 'demo';
+  byId('apiFields').hidden = demo;
+  for (const id of ['endpoint','model','token']) byId(id).disabled = demo;
+};
+byId('builder').onsubmit = async event => {
+  event.preventDefault();
+  const topic = byId('topic').value.trim();
+  const design = {theme:byId('theme').value};
+  const learner = learnerContext();
+  const locale = language;
+  const demo = byId('mode').value === 'demo';
+  const settings = {endpoint:byId('endpoint').value.trim(), model:byId('model').value.trim(), token:byId('token').value.trim()};
+  const status = byId('status');
+  if (!topic) { status.textContent = t('Введите тему урока.'); return; }
+  if (demo && !/dns/i.test(topic)) { status.textContent = t('В демо доступен урок про DNS. Подставьте пример или подключите модель для своей темы.'); return; }
+  if (!demo && (!/^https?:\/\//i.test(settings.endpoint) || !settings.model)) {
+    status.textContent = t('Укажите HTTP(S)-адрес сервера и имя модели в настройках.');
+    byId('apiFields').parentElement.open = true;
+    return;
+  }
+  byId('generate').disabled = byId('language').disabled = true;
+  status.textContent = t('Готовим урок…');
+  try {
+    const data = demo ? localizedDemo(locale, learner.style) : await requestLesson(JSON.stringify({topic, language:languageNames[locale], ...learner}), settings);
+    const url = URL.createObjectURL(new Blob([exportHtml(data, design, locale)], {type:'text/html;charset=utf-8'}));
+    if (lessonUrl) URL.revokeObjectURL(lessonUrl);
+    lessonUrl = url;
+    byId('openLesson').href = url;
+    byId('download').href = url;
+    byId('result').hidden = false;
+    status.textContent = demo ? t('Демонстрационный урок готов.') : t('Урок готов.');
+    byId('openLesson').focus();
+  } catch (error) {
+    status.textContent = error.name === 'TimeoutError' ? t('Сервер не ответил за минуту.') :
+      error instanceof TypeError ? t('Не удалось связаться с сервером. Проверьте адрес и разрешение запросов из браузера (CORS).') : error.message;
+  } finally {
+    byId('generate').disabled = byId('language').disabled = false;
+  }
+};
+setupLanguage();
+</script>
+</body>
+</html>
